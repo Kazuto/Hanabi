@@ -3,6 +3,7 @@ import type { Client } from 'discord.js';
 import { commands } from '../commands/index.ts';
 import { startBirthdays } from '../composables/useBirthdays.ts';
 import { startGameNights } from '../composables/useGameNights.ts';
+import { startJellyfinFeed } from '../composables/useJellyfin.ts';
 import { startVoiceXp } from '../composables/useLevelUps.ts';
 import {
   updateMemberCount,
@@ -48,6 +49,7 @@ export default async (client: Client<true>) => {
   updateServerLevel(client);
   startBirthdays(client);
   startGameNights(client);
+  startJellyfinFeed(client);
   await cleanUpTempVoice(client);
 
   if (!config.devChannelId) return;

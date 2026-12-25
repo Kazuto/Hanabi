@@ -17,4 +17,8 @@ export default {
   gameNightChannelId: env('DISCORD_GAME_NIGHT_CHANNEL_ID'),
   tempVoiceChannelId: env('DISCORD_TEMP_VOICE_CHANNEL_ID'),
   suggestionsChannelId: env('DISCORD_SUGGESTIONS_CHANNEL_ID'),
+  jellyfinChannelId: env('DISCORD_JELLYFIN_CHANNEL_ID'),
+  jellyfinUrl: env('JELLYFIN_URL'),
+  jellyfinApiKey: env('JELLYFIN_API_KEY'),
+  jellyfinPublicUrl: env('JELLYFIN_PUBLIC_URL'),
 };

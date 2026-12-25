@@ -84,6 +84,10 @@ Members keep every reward role up to their level, so a level 12 member has both 
 - Says hello in the dev channel when I start up.
 - Adds 👍 and 👎 to new posts in the suggestions forum, so people can vote.
 
+### Jellyfin
+
+Every 10 minutes I check Jellyfin for new movies and episodes and post them with their poster. A season added at once becomes one post (e.g. `S01E01–E08`). On the first run I only note what's already there, so the existing library isn't announced. Create an API key under _Jellyfin Dashboard → API Keys_.
+
 ## Setup
 
 Requires **Node.js 24** or newer. TypeScript runs directly, without a build step.
@@ -128,6 +132,10 @@ Slash commands are registered automatically on startup. With `DISCORD_GUILD_ID` 
 | `DISCORD_GAME_NIGHT_CHANNEL_ID`   |          | Default voice channel for game nights                             |
 | `DISCORD_TEMP_VOICE_CHANNEL_ID`   |          | "Join to create" voice channel                                    |
 | `DISCORD_SUGGESTIONS_CHANNEL_ID`  |          | Forum whose new posts get 👍 and 👎                               |
+| `DISCORD_JELLYFIN_CHANNEL_ID`     |          | Where new Jellyfin items are announced                            |
+| `JELLYFIN_URL`                    |          | How I reach Jellyfin, e.g. `http://192.168.1.10:8096`             |
+| `JELLYFIN_API_KEY`                |          | Jellyfin API key                                                  |
+| `JELLYFIN_PUBLIC_URL`             |          | Address people open Jellyfin at, for links in posts               |
 
 Any feature whose channel isn't configured is simply skipped.
 
