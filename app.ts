@@ -2,6 +2,7 @@ import { Events, RESTEvents } from 'discord.js';
 import client from './core/client.ts';
 import config from './core/config.ts';
 import safely from './core/safely.ts';
+import { reminders } from './composables/useReminders.ts';
 
 import {
   onReady,
@@ -48,4 +49,6 @@ const shutdown = async () => {
 process.once('SIGINT', () => void shutdown());
 process.once('SIGTERM', () => void shutdown());
 
+// Load before logging in so nothing can write over saved data.
+await reminders.load();
 await client.login(config.token);

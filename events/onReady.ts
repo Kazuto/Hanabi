@@ -2,6 +2,7 @@ import { InteractionContextType } from 'discord.js';
 import type { Client } from 'discord.js';
 import { commands } from '../commands/index.ts';
 import { updateMemberCount } from '../composables/useUpdateStats.ts';
+import { startReminderScheduler } from '../composables/useReminders.ts';
 import config from '../core/config.ts';
 
 const registerCommands = async (client: Client<true>) => {
@@ -34,6 +35,7 @@ export default async (client: Client<true>) => {
 
   await registerCommands(client);
 
+  startReminderScheduler(client);
   updateMemberCount(client);
 
   if (!config.devChannelId) return;

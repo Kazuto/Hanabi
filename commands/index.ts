@@ -6,7 +6,22 @@ import purge from './moderation/purge.ts';
 import timeout from './moderation/timeout.ts';
 import unban from './moderation/unban.ts';
 
-export const commands: Command[] = [ban, kick, purge, timeout, unban];
+import poll from './utility/poll.ts';
+import remind from './utility/remind.ts';
+import serverinfo from './utility/serverinfo.ts';
+import userinfo from './utility/userinfo.ts';
+
+export const commands: Command[] = [
+  ban,
+  kick,
+  purge,
+  timeout,
+  unban,
+  poll,
+  remind,
+  serverinfo,
+  userinfo,
+];
 
 export const commandsByName = new Map(
   commands.map((command) => [command.data.name, command])
