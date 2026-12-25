@@ -5,4 +5,5 @@ export { default as onGuildMemberRemove } from './onGuildMemberRemove.ts';
 export { default as onGuildMemberUpdate } from './onGuildMemberUpdate.ts';
 export { default as onInteractionCreate } from './onInteractionCreate.ts';
 export { default as onMessageCreate } from './onMessageCreate.ts';
+export { default as onThreadCreate } from './onThreadCreate.ts';
 export { default as onVoiceStateUpdate } from './onVoiceStateUpdate.ts';

@@ -17,6 +17,7 @@ import {
   onGuildMemberUpdate,
   onInteractionCreate,
   onMessageCreate,
+  onThreadCreate,
   onVoiceStateUpdate,
 } from './events/index.ts';
 
@@ -54,6 +55,7 @@ client.on(
 client.on(Events.InteractionCreate, safely('Interaction', onInteractionCreate));
 client.on(Events.MessageCreate, safely('Message XP', onMessageCreate));
 client.on(Events.ChannelCreate, safely('Channel rename', onChannelCreate));
+client.on(Events.ThreadCreate, safely('Suggestion votes', onThreadCreate));
 client.on(
   Events.VoiceStateUpdate,
   safely('Temporary voice', onVoiceStateUpdate)

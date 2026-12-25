@@ -82,6 +82,7 @@ Members keep every reward role up to their level, so a level 12 member has both 
 - Welcomes new members in the welcome channel. With Discord's rules screening on, I wait until they've accepted the rules.
 - Keeps a channel named after the member count, e.g. `ᴜsᴇʀs: 128` (stats names use the same small caps as other channels). Discord only allows renaming a channel twice per 10 minutes, so I update it at most every 5 minutes.
 - Says hello in the dev channel when I start up.
+- Adds 👍 and 👎 to new posts in the suggestions forum, so people can vote.
 
 ## Setup
 
@@ -126,6 +127,7 @@ Slash commands are registered automatically on startup. With `DISCORD_GUILD_ID` 
 | `DISCORD_BIRTHDAY_ROLE_ID`        |          | Role members get on their birthday                                |
 | `DISCORD_GAME_NIGHT_CHANNEL_ID`   |          | Default voice channel for game nights                             |
 | `DISCORD_TEMP_VOICE_CHANNEL_ID`   |          | "Join to create" voice channel                                    |
+| `DISCORD_SUGGESTIONS_CHANNEL_ID`  |          | Forum whose new posts get 👍 and 👎                               |
 
 Any feature whose channel isn't configured is simply skipped.
 
