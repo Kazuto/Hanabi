@@ -10,6 +10,7 @@ import {
   onChannelCreate,
   onGuildMemberAdd,
   onGuildMemberRemove,
+  onGuildMemberUpdate,
   onInteractionCreate,
   onMessageCreate,
 } from './events/index.ts';
@@ -40,6 +41,10 @@ client.on(Events.GuildMemberAdd, safely('Member join', onGuildMemberAdd));
 client.on(
   Events.GuildMemberRemove,
   safely('Member leave', onGuildMemberRemove)
+);
+client.on(
+  Events.GuildMemberUpdate,
+  safely('Member update', onGuildMemberUpdate)
 );
 client.on(Events.InteractionCreate, safely('Interaction', onInteractionCreate));
 client.on(Events.MessageCreate, safely('Message XP', onMessageCreate));

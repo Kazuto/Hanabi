@@ -2,7 +2,7 @@ import { Colors, time, TimestampStyles } from 'discord.js';
 import type { GuildMember } from 'discord.js';
 import { logToModLog } from '../composables/useModLog.ts';
 import { updateMemberCount } from '../composables/useUpdateStats.ts';
-import config from '../core/config.ts';
+import { welcome } from '../composables/useWelcome.ts';
 
 export default async (member: GuildMember) => {
   updateMemberCount(member.client);
@@ -19,11 +19,6 @@ export default async (member: GuildMember) => {
     ],
   });
 
-  if (!config.welcomeChannelId) return;
-
-  const channel = member.guild.channels.cache.get(config.welcomeChannelId);
-
-  if (!channel?.isSendable()) return;
-
-  await channel.send(`Welcome to the server, ${member}!`);
+  // Members who still have to accept the rules are welcomed once they do.
+  if (!member.pending) await welcome(member);
 };
