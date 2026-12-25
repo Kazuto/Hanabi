@@ -15,4 +15,5 @@ export default {
   birthdayChannelId: env('DISCORD_BIRTHDAY_CHANNEL_ID'),
   birthdayRoleId: env('DISCORD_BIRTHDAY_ROLE_ID'),
   gameNightChannelId: env('DISCORD_GAME_NIGHT_CHANNEL_ID'),
+  tempVoiceChannelId: env('DISCORD_TEMP_VOICE_CHANNEL_ID'),
 };

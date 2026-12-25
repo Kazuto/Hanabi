@@ -9,6 +9,7 @@ import {
   updateServerLevel,
 } from '../composables/useUpdateStats.ts';
 import { startReminderScheduler } from '../composables/useReminders.ts';
+import { cleanUpTempVoice } from '../composables/useTempVoice.ts';
 import config from '../core/config.ts';
 
 const registerCommands = async (client: Client<true>) => {
@@ -47,6 +48,7 @@ export default async (client: Client<true>) => {
   updateServerLevel(client);
   startBirthdays(client);
   startGameNights(client);
+  await cleanUpTempVoice(client);
 
   if (!config.devChannelId) return;
 

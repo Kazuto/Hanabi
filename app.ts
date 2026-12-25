@@ -6,6 +6,7 @@ import { birthdays } from './composables/useBirthdays.ts';
 import { gameNights } from './composables/useGameNights.ts';
 import { levels } from './composables/useLevels.ts';
 import { reminders } from './composables/useReminders.ts';
+import { tempVoice } from './composables/useTempVoice.ts';
 import { warnings } from './composables/useWarnings.ts';
 
 import {
@@ -16,6 +17,7 @@ import {
   onGuildMemberUpdate,
   onInteractionCreate,
   onMessageCreate,
+  onVoiceStateUpdate,
 } from './events/index.ts';
 
 if (!config.token) {
@@ -52,6 +54,10 @@ client.on(
 client.on(Events.InteractionCreate, safely('Interaction', onInteractionCreate));
 client.on(Events.MessageCreate, safely('Message XP', onMessageCreate));
 client.on(Events.ChannelCreate, safely('Channel rename', onChannelCreate));
+client.on(
+  Events.VoiceStateUpdate,
+  safely('Temporary voice', onVoiceStateUpdate)
+);
 
 const shutdown = async () => {
   console.info('Shutting down…');
@@ -71,6 +77,7 @@ await Promise.all([
   levels.load(),
   birthdays.load(),
   gameNights.load(),
+  tempVoice.load(),
   warnings.load(),
 ]);
 await client.login(config.token);

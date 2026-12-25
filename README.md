@@ -46,6 +46,7 @@ Reminders are saved to `storage/reminders.json`, so they survive restarts.
 
 - **Birthdays** are celebrated at 9:00 in the birthday channel, and the birthday role is given for the day. February 29th birthdays are celebrated on the 28th in other years.
 - **Game nights**: everyone who clicks _Interested_ on the event gets pinged 15 minutes before. I start the event on time (which notifies them again) and end it once the voice channel has been empty for a while.
+- **Temporary voice channels**: joining the "join to create" channel gives you your own voice channel (e.g. `ᴋᴀᴢᴜᴛᴏ's ᴄʜᴀɴɴᴇʟ`) that you can rename and limit. It's deleted once everyone has left.
 
 Times use the `TIMEZONE` setting (default `Europe/Berlin`).
 
@@ -124,6 +125,7 @@ Slash commands are registered automatically on startup. With `DISCORD_GUILD_ID` 
 | `DISCORD_BIRTHDAY_CHANNEL_ID`     |          | Where birthdays are celebrated                                    |
 | `DISCORD_BIRTHDAY_ROLE_ID`        |          | Role members get on their birthday                                |
 | `DISCORD_GAME_NIGHT_CHANNEL_ID`   |          | Default voice channel for game nights                             |
+| `DISCORD_TEMP_VOICE_CHANNEL_ID`   |          | "Join to create" voice channel                                    |
 
 Any feature whose channel isn't configured is simply skipped.
 
