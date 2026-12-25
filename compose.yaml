@@ -13,6 +13,7 @@ services:
       JELLYFIN_URL: ${JELLYFIN_URL:-}
       JELLYFIN_API_KEY: ${JELLYFIN_API_KEY:-}
       JELLYFIN_PUBLIC_URL: ${JELLYFIN_PUBLIC_URL:-}
+      JELLYFIN_EXCLUDED_LIBRARIES: ${JELLYFIN_EXCLUDED_LIBRARIES:-}
     volumes:
       - storage:/app/storage
     logging:

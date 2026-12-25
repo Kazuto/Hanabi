@@ -11,4 +11,5 @@ export default {
   jellyfinUrl: env('JELLYFIN_URL'),
   jellyfinApiKey: env('JELLYFIN_API_KEY'),
   jellyfinPublicUrl: env('JELLYFIN_PUBLIC_URL'),
+  jellyfinExcludedLibraries: env('JELLYFIN_EXCLUDED_LIBRARIES'),
 };

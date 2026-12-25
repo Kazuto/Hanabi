@@ -88,6 +88,8 @@ Members keep every reward role up to their level, so a level 12 member has both 
 
 Every 10 minutes I check Jellyfin for new movies and episodes and post them with their poster. A season added at once becomes one post (e.g. `S01E01–E08`). On the first run I only note what's already there, so the existing library isn't announced. Create an API key under _Jellyfin Dashboard → API Keys_.
 
+To leave libraries out, list their names in `JELLYFIN_EXCLUDED_LIBRARIES`, e.g. `Kids, Home Videos`. On startup I log which libraries I announce, and warn about names Jellyfin doesn't know.
+
 ## Setup
 
 Requires **Node.js 24** or newer. TypeScript runs directly, without a build step.
@@ -142,6 +144,7 @@ Any feature without a channel is simply off.
 | `JELLYFIN_URL`                |          | How I reach Jellyfin, e.g. `http://192.168.1.10:8096`                   |
 | `JELLYFIN_API_KEY`            |          | Jellyfin API key                                                        |
 | `JELLYFIN_PUBLIC_URL`         |          | Address people open Jellyfin at, for links in posts                     |
+| `JELLYFIN_EXCLUDED_LIBRARIES` |          | Libraries not to announce, e.g. `Kids, Home Videos`                     |
 
 These are for the bot as a whole. Jellyfin stays here on purpose: it's your library, so only you decide where it's announced.
 

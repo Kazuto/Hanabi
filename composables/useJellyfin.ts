@@ -16,6 +16,11 @@ export interface JellyfinItem {
   IndexNumber?: number;
 }
 
+export interface JellyfinLibrary {
+  Name: string;
+  ItemId: string;
+}
+
 export type Announcement =
   | { kind: 'movie'; item: JellyfinItem }
   | {
@@ -89,6 +94,31 @@ export const describeEpisodes = (episodes: JellyfinItem[]) => {
     .join(' · ');
 };
 
+/** Library names from a comma-separated list, ignoring case. */
+export const parseLibraryList = (list = '') =>
+  list
+    .split(',')
+    .map((name) => name.trim().toLowerCase())
+    .filter(Boolean);
+
+/** The libraries to announce, and excluded names that match no library. */
+export const pickLibraries = (
+  libraries: JellyfinLibrary[],
+  excluded: string[]
+) => {
+  const names = new Set(libraries.map(({ Name }) => Name.toLowerCase()));
+
+  return {
+    included: libraries.filter(
+      ({ Name }) => !excluded.includes(Name.toLowerCase())
+    ),
+    unknown: excluded.filter((name) => !names.has(name)),
+  };
+};
+
+const createdAt = (item: JellyfinItem) =>
+  Date.parse(item.DateCreated ?? '') || 0;
+
 // Remembers the newest item already announced.
 const state = createJsonFile(
   new URL('../storage/jellyfin.json', import.meta.url)
@@ -109,7 +139,8 @@ const request = async (path: string) => {
   return response;
 };
 
-const fetchLatest = async () => {
+/** The newest movies and episodes, in one library or all of them. */
+const fetchLatest = async (libraryId?: string) => {
   const query = new URLSearchParams({
     Recursive: 'true',
     IncludeItemTypes: 'Movie,Episode',
@@ -120,11 +151,47 @@ const fetchLatest = async () => {
     Limit: '200',
   });
 
+  if (libraryId) query.set('ParentId', libraryId);
+
   const body = (await (await request(`Items?${query.toString()}`)).json()) as {
     Items?: JellyfinItem[];
   };
 
   return body.Items ?? [];
+};
+
+const excluded = parseLibraryList(config.jellyfinExcludedLibraries);
+let loggedLibraries = false;
+
+/** The newest items from every library that isn't excluded, newest first. */
+const fetchNewItems = async () => {
+  if (excluded.length === 0) return fetchLatest();
+
+  const libraries = (await (
+    await request('Library/VirtualFolders')
+  ).json()) as JellyfinLibrary[];
+  const { included, unknown } = pickLibraries(libraries, excluded);
+
+  if (!loggedLibraries) {
+    loggedLibraries = true;
+    console.info(
+      `Announcing new items from these Jellyfin libraries: ${included.map(({ Name }) => Name).join(', ') || 'none'}`
+    );
+
+    if (unknown.length) {
+      console.warn(
+        `JELLYFIN_EXCLUDED_LIBRARIES names libraries Jellyfin doesn't have: ${unknown.join(', ')}`
+      );
+    }
+  }
+
+  const items = new Map<string, JellyfinItem>();
+
+  for (const { ItemId } of included) {
+    for (const item of await fetchLatest(ItemId)) items.set(item.Id, item);
+  }
+
+  return [...items.values()].sort((a, b) => createdAt(b) - createdAt(a));
 };
 
 const fetchPoster = async (itemId: string) =>
@@ -183,11 +250,8 @@ const check = async (client: Client) => {
 
   if (!channel?.isSendable()) return;
 
-  const items = await fetchLatest();
-  const newest = Math.max(
-    0,
-    ...items.map((item) => Date.parse(item.DateCreated ?? '') || 0)
-  );
+  const items = await fetchNewItems();
+  const newest = Math.max(0, ...items.map(createdAt));
   const saved = (await state.read()) as { lastSeen?: number } | undefined;
 
   // On the first run, don't announce the whole library.
@@ -197,9 +261,7 @@ const check = async (client: Client) => {
   }
 
   const lastSeen = saved.lastSeen;
-  const fresh = items
-    .filter((item) => (Date.parse(item.DateCreated ?? '') || 0) > lastSeen)
-    .reverse();
+  const fresh = items.filter((item) => createdAt(item) > lastSeen).reverse();
 
   for (const announcement of groupNewItems(fresh)) {
     await post(channel, announcement);

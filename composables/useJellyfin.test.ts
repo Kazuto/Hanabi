@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { describeEpisodes, groupNewItems } from './useJellyfin.ts';
+import {
+  describeEpisodes,
+  groupNewItems,
+  parseLibraryList,
+  pickLibraries,
+} from './useJellyfin.ts';
 import type { JellyfinItem } from './useJellyfin.ts';
 
 const episode = (
@@ -53,5 +58,34 @@ describe('Jellyfin announcements', () => {
       describeEpisodes([{ Id: 'x', Name: 'Pilot', Type: 'Episode' }]),
       '1 new episode'
     );
+  });
+});
+
+describe('Jellyfin libraries', () => {
+  const libraries = [
+    { Name: 'Movies', ItemId: '1' },
+    { Name: 'Shows', ItemId: '2' },
+    { Name: 'Home Videos', ItemId: '3' },
+  ];
+
+  test('reads a comma-separated list of names, ignoring case', () => {
+    assert.deepEqual(parseLibraryList(' Home Videos ,kids,, '), [
+      'home videos',
+      'kids',
+    ]);
+    assert.deepEqual(parseLibraryList(undefined), []);
+  });
+
+  test('leaves out excluded libraries and reports unknown names', () => {
+    const { included, unknown } = pickLibraries(
+      libraries,
+      parseLibraryList('home videos, Kids')
+    );
+
+    assert.deepEqual(
+      included.map(({ Name }) => Name),
+      ['Movies', 'Shows']
+    );
+    assert.deepEqual(unknown, ['kids']);
   });
 });
