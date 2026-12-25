@@ -6,6 +6,7 @@ import { reminders } from './composables/useReminders.ts';
 
 import {
   onReady,
+  onChannelCreate,
   onGuildMemberAdd,
   onGuildMemberRemove,
   onInteractionCreate,
@@ -39,6 +40,7 @@ client.on(
   safely('Member leave', onGuildMemberRemove)
 );
 client.on(Events.InteractionCreate, safely('Interaction', onInteractionCreate));
+client.on(Events.ChannelCreate, safely('Channel rename', onChannelCreate));
 
 const shutdown = async () => {
   console.info('Shutting down…');

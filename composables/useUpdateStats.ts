@@ -1,5 +1,6 @@
 import type { Client, Guild } from 'discord.js';
 import config from '../core/config.ts';
+import { toSmallCaps } from './useChannelNames.ts';
 
 // Discord only allows renaming a channel twice every 10 minutes, so a burst
 // of changes would otherwise pile up rate-limited requests.
@@ -23,7 +24,7 @@ const createStatsChannel = (
 
     if (!channel || channel.isDMBased()) return;
 
-    const name = render(channel.guild);
+    const name = toSmallCaps(render(channel.guild));
 
     if (channel.name === name) return;
 
