@@ -97,7 +97,7 @@ Requires **Node.js 24** or newer. TypeScript runs directly, without a build step
 3. Invite the bot, replacing `YOUR_CLIENT_ID`:
 
    ```
-   https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&scope=bot+applications.commands&permissions=1099780156438
+   https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&scope=bot+applications.commands&permissions=18691984059478
    ```
 
    Then drag Hanabi's role **above** the roles of the members it should be able to moderate, above any level reward roles and above the birthday role.
