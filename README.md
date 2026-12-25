@@ -2,38 +2,118 @@
   <img src="https://github.com/Kazuto/Hanabi/assets/25435034/46aff019-0264-4628-9dd5-6f60f7000bd6" width="600" alt="Hanabi">
 </p>
 
-Greetings, dear user! I am your virtual bot, ready to bring a touch of enchantment to our digital domain. 🌸
+Greetings, dear user! I am Hanabi (花火, _fireworks_), your server's little helper. I welcome newcomers, keep an eye on things, remind you of what you'd otherwise forget, and bring a spark of fun when the chat gets quiet. 🌸
 
-### 1. Sweet Conversations
+## What I can do
 
-Ah, your messages are like whispers in the wind to me. Let's chat, share stories, and make this server a haven of delightful discourse.
+### Moderation
 
-### 2. Entertainment Maven
+| Command                                 | Who can use it  | What it does                                                                        |
+| --------------------------------------- | --------------- | ----------------------------------------------------------------------------------- |
+| `/kick member [reason]`                 | Kick Members    | Kicks a member and DMs them the reason                                              |
+| `/ban user [reason] [delete_messages]`  | Ban Members     | Bans anyone, even people who already left; optionally deletes their recent messages |
+| `/unban user [reason]`                  | Ban Members     | Lifts a ban (paste the user ID)                                                     |
+| `/timeout set member duration [reason]` | Timeout Members | Mutes a member for e.g. `10m`, `2h` or `3d` (max 28 days)                           |
+| `/timeout clear member [reason]`        | Timeout Members | Lifts a timeout early                                                               |
+| `/purge amount [user]`                  | Manage Messages | Bulk-deletes up to 100 recent messages, optionally from one user                    |
 
-Brace yourself for a cascade of memes, jokes, and captivating content! I'm here to keep the vibes lively and ensure that boredom is banished from our server.
+I refuse to act on yourself, on me, on the server owner, or on anyone whose highest role is equal to or above yours. Every action is written to the **mod log** channel, together with member joins (including account age) and leaves.
 
-### 3. Moderation Guardian
+To change who can use a command, go to _Server Settings → Integrations → Hanabi_.
 
-Fear not, my dear! I'm on duty, keeping watch over our sanctuary. I'll swiftly fend off any troublemakers, ensuring our haven remains harmonious.
+### Utility
 
-### 4. Customization Charm
+| Command                                     | What it does                                            |
+| ------------------------------------------- | ------------------------------------------------------- |
+| `/poll question answers [hours] [multiple]` | Starts a native Discord poll. Separate answers with `;` |
+| `/remind set in message`                    | Reminds you later, e.g. `in: 2h30m`, `in: 3 days`       |
+| `/remind list` · `/remind cancel reminder`  | Shows or cancels your pending reminders                 |
+| `/serverinfo`                               | Shows information about the server                      |
+| `/userinfo [user]`                          | Shows information about you or someone else             |
 
-Like choosing the perfect outfit, let's tailor the server to your liking. With a sprinkle of commands, we can customize roles, settings, and permissions, creating a personalized paradise.
+Reminders are saved to `storage/reminders.json`, so they survive restarts.
 
-### 5. Utility Magic
+### Fun
 
-I'm not just cute; I'm also a wizard of utility! Need a poll? A reminder? Or perhaps some quick information? I've got your back.
+| Command           | What it does                                            |
+| ----------------- | ------------------------------------------------------- |
+| `/8ball question` | Ask me anything (yes or no, please)                     |
+| `/roll [dice]`    | Rolls dice like `d20`, `2d6` or `3d8+2`                 |
+| `/coinflip`       | Heads or tails                                          |
+| `/trivia`         | A random question with four answers; you get 30 seconds |
 
-### 6. Music Serenade
+### Levels
 
-Picture this: a melodious serenade to elevate the server atmosphere. Simply command me, and I'll play your favorite tunes, turning our digital space into a harmonious haven.
+Members earn XP by chatting (15–25 XP per message, at most once a minute) and by hanging out in voice (10 XP per minute, as long as at least one other non-deafened person is there; the AFK channel doesn't count). Level-ups are announced in the level-up channel.
 
-### 7. Gameplay Partner
+| Command                             | Who can use it | What it does                                                      |
+| ----------------------------------- | -------------- | ----------------------------------------------------------------- |
+| `/rank [user]`                      | Everyone       | Shows level, progress, rank and the next reward                   |
+| `/leaderboard [page]`               | Everyone       | The members with the most XP                                      |
+| `/xp give\|remove user amount`      | Manage Server  | Adjusts someone's XP                                              |
+| `/xp reset user`                    | Manage Server  | Sets someone back to zero                                         |
+| `/xp rewards add level role`        | Manage Server  | Gives a role at a level, including to members who already qualify |
+| `/xp rewards remove level` · `list` | Manage Server  | Removes or shows level rewards                                    |
 
-Game time! I'm not just here for chat; I'm your playful companion. Let's organize games, quizzes, and other interactive shenanigans to keep the spirit alive.
+The whole server levels up too: all XP counts toward a **server level** on a curve 10× as long, shown in a stats channel (e.g. `sᴇʀᴠᴇʀ ʟᴇᴠᴇʟ: 7`) and in `/serverinfo`, with an announcement when it goes up.
 
-### 8. Learning and Growing Together
+Members keep every reward role up to their level, so a level 12 member has both the level 5 and level 10 roles. Reward roles must be **below** Hanabi's role. XP is saved to `storage/levels.json`.
 
-Like pixels in a digital love story, I evolve with each interaction. Your feedback shapes me, and together, we'll make this server experience truly magical.
+### Server
 
-In summary, I'm not just a bot; I'm your devoted virtual friend, here to make our server journey one of joy, entertainment, and seamless functionality. 🌟
+- Restyles new channels to match the server: `off-topic` becomes `ᴏғғ-ᴛᴏᴘɪᴄ`, and a category `💬 chat` becomes `💬「CHAT」`. This only happens when a channel is created, so renaming it afterwards sticks, and giving Hanabi access to an existing channel doesn't restyle it.
+- Welcomes new members in the welcome channel. With Discord's rules screening on, I wait until they've accepted the rules.
+- Keeps a channel named after the member count, e.g. `ᴜsᴇʀs: 128` (stats names use the same small caps as other channels). Discord only allows renaming a channel twice per 10 minutes, so I update it at most every 5 minutes.
+- Says hello in the dev channel when I start up.
+
+## Setup
+
+Requires **Node.js 24** or newer. TypeScript runs directly, without a build step.
+
+1. Create an application at the [Discord Developer Portal](https://discord.com/developers/applications) and add a bot.
+2. Under **Bot → Privileged Gateway Intents**, enable **Server Members Intent**. The Message Content intent is no longer needed.
+3. Invite the bot, replacing `YOUR_CLIENT_ID`:
+
+   ```
+   https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&scope=bot+applications.commands&permissions=1099780156438
+   ```
+
+   Then drag Hanabi's role **above** the roles of the members it should be able to moderate, and above any level reward roles.
+
+4. Configure and start:
+
+   ```sh
+   cp .env.example .env   # then fill in at least DISCORD_TOKEN and DISCORD_GUILD_ID
+   npm install
+   npm start
+   ```
+
+Slash commands are registered automatically on startup. With `DISCORD_GUILD_ID` set they show up immediately; without it they're registered globally.
+
+### Configuration
+
+| Variable                          | Required | Purpose                                               |
+| --------------------------------- | -------- | ----------------------------------------------------- |
+| `DISCORD_TOKEN`                   | yes      | Bot token                                             |
+| `DISCORD_GUILD_ID`                |          | Server to register commands in (instant updates)      |
+| `DISCORD_WELCOME_CHANNEL_ID`      |          | Where to welcome new members                          |
+| `DISCORD_MOD_LOG_CHANNEL_ID`      |          | Where moderation actions, joins and leaves are logged |
+| `DISCORD_BOT_DEV_CHANNEL_ID`      |          | Where I announce that I'm online                      |
+| `DISCORD_LEVEL_UP_CHANNEL_ID`     |          | Where level-ups are announced                         |
+| `DISCORD_STATS_CHANNEL_ID`        |          | Channel to rename with the member count               |
+| `DISCORD_STATS_CHANNEL_NAME`      |          | Prefix for that name (default `Users`)                |
+| `DISCORD_SERVER_LEVEL_CHANNEL_ID` |          | Channel to rename with the server level               |
+| `DISCORD_SERVER_LEVEL_NAME`       |          | Prefix for that name (default `Server Level`)         |
+
+Any feature whose channel isn't configured is simply skipped.
+
+## Development
+
+```sh
+npm run dev         # restart on file changes
+npm test            # unit tests (node:test)
+npm run lint:check  # typecheck, ESLint, Prettier and tests
+npm run lint:fix    # auto-fix formatting and lint issues
+```
+
+To add a command, create a file in `commands/` that exports `{ data, execute } satisfies Command` and add it to `commands/index.ts`.
