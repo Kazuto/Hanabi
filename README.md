@@ -88,7 +88,7 @@ Members keep every reward role up to their level, so a level 12 member has both 
 
 Every 10 minutes I check Jellyfin for new movies and episodes and post them with their poster. A season added at once becomes one post (e.g. `S01E01–E08`). On the first run I only note what's already there, so the existing library isn't announced. Create an API key under _Jellyfin Dashboard → API Keys_.
 
-To leave libraries out, list their names in `JELLYFIN_EXCLUDED_LIBRARIES`, e.g. `Kids, Home Videos`. On startup I log which libraries I announce, and warn about names Jellyfin doesn't know.
+Posts are in the library's metadata language as set in Jellyfin (German or English; other languages get English). To leave libraries out, list their names in `JELLYFIN_EXCLUDED_LIBRARIES`, e.g. `Kids, Home Videos`. On startup I log which libraries I announce, and warn about names Jellyfin doesn't know.
 
 ## Setup
 

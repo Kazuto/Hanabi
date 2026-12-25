@@ -1,4 +1,4 @@
-import { AttachmentBuilder, EmbedBuilder } from 'discord.js';
+import { AttachmentBuilder, EmbedBuilder, escapeMarkdown } from 'discord.js';
 import type { Client, SendableChannels } from 'discord.js';
 import config from '../core/config.ts';
 import { createJsonFile } from './useJsonFile.ts';
@@ -14,12 +14,48 @@ export interface JellyfinItem {
   SeriesName?: string;
   ParentIndexNumber?: number;
   IndexNumber?: number;
+  /** In ticks of 100 nanoseconds. */
+  RunTimeTicks?: number;
+  CommunityRating?: number;
+  /** Not from Jellyfin: the metadata language of the item's library. */
+  language?: string;
 }
 
 export interface JellyfinLibrary {
   Name: string;
   ItemId: string;
+  CollectionType?: string;
+  LibraryOptions?: { PreferredMetadataLanguage?: string };
 }
+
+interface Texts {
+  movie: string;
+  episode: string;
+  episodes: (count: number) => string;
+  runtime: string;
+  rating: string;
+}
+
+const TEXTS: Record<string, Texts> = {
+  en: {
+    movie: 'New movie added',
+    episode: 'New episode added',
+    episodes: (count) => `${count} new episodes added`,
+    runtime: 'Runtime',
+    rating: 'Rating',
+  },
+  de: {
+    movie: 'Neuer Film hinzugefügt',
+    episode: 'Neue Episode hinzugefügt',
+    episodes: (count) => `${count} neue Episoden hinzugefügt`,
+    runtime: 'Laufzeit',
+    rating: 'Bewertung',
+  },
+};
+
+/** Texts in a language like `de` or `de-DE`, English if there are none. */
+const textsFor = (language = '') =>
+  TEXTS[language.split('-')[0]!.toLowerCase()] ?? TEXTS.en!;
 
 export type Announcement =
   | { kind: 'movie'; item: JellyfinItem }
@@ -31,6 +67,7 @@ export type Announcement =
     };
 
 const POLL_INTERVAL = 10 * 60 * 1000;
+const MAX_OVERVIEW = 1500;
 const JELLYFIN_BLUE = 0x00a4dc;
 
 /** Groups new items so a whole season becomes one post instead of twenty. */
@@ -64,7 +101,10 @@ export const groupNewItems = (items: JellyfinItem[]): Announcement[] => {
 
 const pad = (number: number) => String(number).padStart(2, '0');
 
-/** E.g. `S01E01–E08`, or `S01E02, E05 · S02E01` when there are gaps. */
+/**
+ * E.g. `S01E01–E08`, or `S01E02, E05 · S02E01` when there are gaps. Empty
+ * when Jellyfin doesn't know the episode numbers.
+ */
 export const describeEpisodes = (episodes: JellyfinItem[]) => {
   const seasons = new Map<number, Set<number>>();
 
@@ -73,9 +113,7 @@ export const describeEpisodes = (episodes: JellyfinItem[]) => {
     seasons.set(season, (seasons.get(season) ?? new Set()).add(episode));
   }
 
-  if (seasons.size === 0) {
-    return `${episodes.length} new episode${episodes.length === 1 ? '' : 's'}`;
-  }
+  if (seasons.size === 0) return '';
 
   return [...seasons]
     .sort(([a], [b]) => a - b)
@@ -92,6 +130,78 @@ export const describeEpisodes = (episodes: JellyfinItem[]) => {
       return prefix + numbers.map((number) => `E${pad(number)}`).join(', ');
     })
     .join(' · ');
+};
+
+/** E.g. `2:09:01`. */
+export const formatRuntime = (ticks?: number) => {
+  if (!ticks) return undefined;
+
+  const seconds = Math.round(ticks / 10_000_000);
+
+  return `${Math.floor(seconds / 3600)}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
+};
+
+const shorten = (text: string, max: number) =>
+  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+
+// What was added, then the summary in italics, then runtime and rating.
+const describeItem = (heading: string[], texts: Texts, item?: JellyfinItem) => {
+  const runtime = formatRuntime(item?.RunTimeTicks);
+  const facts = [
+    runtime && `${texts.runtime}: ${runtime}`,
+    item?.CommunityRating &&
+      `${texts.rating}: ${item.CommunityRating.toFixed(1)}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const overview = item?.Overview?.trim();
+
+  return [
+    heading.filter(Boolean).join('\n'),
+    overview && `*${escapeMarkdown(shorten(overview, MAX_OVERVIEW))}*`,
+    facts,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+};
+
+export const describeAnnouncement = (announcement: Announcement) => {
+  if (announcement.kind === 'movie') {
+    const { Name, ProductionYear, language } = announcement.item;
+    const texts = textsFor(language);
+
+    return {
+      title: `${Name}${ProductionYear ? ` (${ProductionYear})` : ''}`,
+      description: describeItem(
+        [`**${texts.movie}**`],
+        texts,
+        announcement.item
+      ),
+    };
+  }
+
+  const { seriesName, episodes } = announcement;
+  const range = describeEpisodes(episodes);
+  const [episode] = episodes;
+  const texts = textsFor(episode?.language);
+
+  return {
+    title: seriesName,
+    description:
+      episodes.length === 1 && episode
+        ? describeItem(
+            [
+              `**${texts.episode}**`,
+              [range, escapeMarkdown(episode.Name)].filter(Boolean).join(' · '),
+            ],
+            texts,
+            episode
+          )
+        : describeItem(
+            [`**${texts.episodes(episodes.length)}**`, range],
+            texts
+          ),
+  };
 };
 
 /** Library names from a comma-separated list, ignoring case. */
@@ -139,8 +249,11 @@ const request = async (path: string) => {
   return response;
 };
 
-/** The newest movies and episodes, in one library or all of them. */
-const fetchLatest = async (libraryId?: string) => {
+const fetchJson = async <T>(path: string) =>
+  (await (await request(path)).json()) as T;
+
+/** The newest movies and episodes in a library. */
+const fetchLatest = async (libraryId: string) => {
   const query = new URLSearchParams({
     Recursive: 'true',
     IncludeItemTypes: 'Movie,Episode',
@@ -149,13 +262,12 @@ const fetchLatest = async (libraryId?: string) => {
     SortOrder: 'Descending',
     Fields: 'DateCreated,Overview',
     Limit: '200',
+    ParentId: libraryId,
   });
 
-  if (libraryId) query.set('ParentId', libraryId);
-
-  const body = (await (await request(`Items?${query.toString()}`)).json()) as {
-    Items?: JellyfinItem[];
-  };
+  const body = await fetchJson<{ Items?: JellyfinItem[] }>(
+    `Items?${query.toString()}`
+  );
 
   return body.Items ?? [];
 };
@@ -165,17 +277,29 @@ let loggedLibraries = false;
 
 /** The newest items from every library that isn't excluded, newest first. */
 const fetchNewItems = async () => {
-  if (excluded.length === 0) return fetchLatest();
-
-  const libraries = (await (
-    await request('Library/VirtualFolders')
-  ).json()) as JellyfinLibrary[];
+  const [libraries, server] = await Promise.all([
+    fetchJson<JellyfinLibrary[]>('Library/VirtualFolders'),
+    // Only needed for libraries without a language of their own.
+    fetchJson<{ PreferredMetadataLanguage?: string }>(
+      'System/Configuration'
+    ).catch((): { PreferredMetadataLanguage?: string } => ({})),
+  ]);
   const { included, unknown } = pickLibraries(libraries, excluded);
+  // Collections only point to movies that are in another library too.
+  const announced = included
+    .filter(({ CollectionType }) => CollectionType !== 'boxsets')
+    .map((library) => ({
+      ...library,
+      language:
+        library.LibraryOptions?.PreferredMetadataLanguage ||
+        server.PreferredMetadataLanguage ||
+        'en',
+    }));
 
   if (!loggedLibraries) {
     loggedLibraries = true;
     console.info(
-      `Announcing new items from these Jellyfin libraries: ${included.map(({ Name }) => Name).join(', ') || 'none'}`
+      `Announcing new items from these Jellyfin libraries: ${announced.map(({ Name, language }) => `${Name} (${language})`).join(', ') || 'none'}`
     );
 
     if (unknown.length) {
@@ -187,8 +311,10 @@ const fetchNewItems = async () => {
 
   const items = new Map<string, JellyfinItem>();
 
-  for (const { ItemId } of included) {
-    for (const item of await fetchLatest(ItemId)) items.set(item.Id, item);
+  for (const { ItemId, language } of announced) {
+    for (const item of await fetchLatest(ItemId)) {
+      if (!items.has(item.Id)) items.set(item.Id, { ...item, language });
+    }
   }
 
   return [...items.values()].sort((a, b) => createdAt(b) - createdAt(a));
@@ -197,7 +323,7 @@ const fetchNewItems = async () => {
 const fetchPoster = async (itemId: string) =>
   Buffer.from(
     await (
-      await request(`Items/${itemId}/Images/Primary?fillHeight=450&quality=90`)
+      await request(`Items/${itemId}/Images/Primary?fillHeight=600&quality=90`)
     ).arrayBuffer()
   );
 
@@ -206,26 +332,11 @@ const post = async (channel: SendableChannels, announcement: Announcement) => {
     announcement.kind === 'movie'
       ? announcement.item.Id
       : announcement.seriesId;
-  const embed = new EmbedBuilder().setColor(JELLYFIN_BLUE);
-
-  if (announcement.kind === 'movie') {
-    const { Name, ProductionYear, Overview } = announcement.item;
-
-    embed
-      .setTitle(`🎬 ${Name}${ProductionYear ? ` (${ProductionYear})` : ''}`)
-      .setDescription(Overview ? Overview.slice(0, 300) : null)
-      .setFooter({ text: 'New movie on Jellyfin' });
-  } else {
-    const { seriesName, episodes } = announcement;
-    const single = episodes.length === 1 ? `\n${episodes[0]!.Name}` : '';
-
-    embed
-      .setTitle(`📺 ${seriesName}`)
-      .setDescription(`**${describeEpisodes(episodes)}**${single}`)
-      .setFooter({
-        text: `New episode${episodes.length === 1 ? '' : 's'} on Jellyfin`,
-      });
-  }
+  const { title, description } = describeAnnouncement(announcement);
+  const embed = new EmbedBuilder()
+    .setColor(JELLYFIN_BLUE)
+    .setTitle(title)
+    .setDescription(description);
 
   if (config.jellyfinPublicUrl) {
     embed.setURL(
@@ -235,7 +346,7 @@ const post = async (channel: SendableChannels, announcement: Announcement) => {
 
   const poster = await fetchPoster(id).catch(() => null);
 
-  if (poster) embed.setThumbnail('attachment://poster.jpg');
+  if (poster) embed.setImage('attachment://poster.jpg');
 
   await channel.send({
     embeds: [embed],

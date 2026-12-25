@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import {
+  describeAnnouncement,
   describeEpisodes,
+  formatRuntime,
   groupNewItems,
   parseLibraryList,
   pickLibraries,
@@ -56,7 +58,7 @@ describe('Jellyfin announcements', () => {
     );
     assert.equal(
       describeEpisodes([{ Id: 'x', Name: 'Pilot', Type: 'Episode' }]),
-      '1 new episode'
+      ''
     );
   });
 });
@@ -87,5 +89,83 @@ describe('Jellyfin libraries', () => {
       ['Movies', 'Shows']
     );
     assert.deepEqual(unknown, ['kids']);
+  });
+});
+
+describe('Jellyfin posts', () => {
+  test('formats runtimes like 2:09:01', () => {
+    assert.equal(formatRuntime(77_410_000_000), '2:09:01');
+    assert.equal(formatRuntime(25_200_000_000), '0:42:00');
+    assert.equal(formatRuntime(undefined), undefined);
+  });
+
+  test('describes a movie with its summary, runtime and rating', () => {
+    assert.deepEqual(
+      describeAnnouncement({
+        kind: 'movie',
+        item: {
+          Id: '1',
+          Name: 'Glass',
+          Type: 'Movie',
+          ProductionYear: 2019,
+          Overview: 'Crumb is *still* on the loose.',
+          RunTimeTicks: 77_410_000_000,
+          CommunityRating: 6.6,
+        },
+      }),
+      {
+        title: 'Glass (2019)',
+        description:
+          '**New movie added**\n\n*Crumb is \\*still\\* on the loose.*\n\nRuntime: 2:09:01\nRating: 6.6',
+      }
+    );
+  });
+
+  test("uses the library's language", () => {
+    assert.deepEqual(
+      describeAnnouncement({
+        kind: 'movie',
+        item: {
+          Id: '1',
+          Name: 'Glass',
+          Type: 'Movie',
+          RunTimeTicks: 77_410_000_000,
+          CommunityRating: 6.6,
+          language: 'de',
+        },
+      }).description,
+      '**Neuer Film hinzugefügt**\n\nLaufzeit: 2:09:01\nBewertung: 6.6'
+    );
+    assert.match(
+      describeAnnouncement({
+        kind: 'movie',
+        item: { Id: '1', Name: 'Glass', Type: 'Movie', language: 'ja' },
+      }).description,
+      /New movie added/
+    );
+  });
+
+  test('lists several episodes without a summary', () => {
+    const episode = (number: number) => ({
+      Id: String(number),
+      Name: `Episode ${number}`,
+      Type: 'Episode',
+      SeriesId: 's',
+      ParentIndexNumber: 1,
+      IndexNumber: number,
+    });
+
+    assert.deepEqual(
+      describeAnnouncement({
+        kind: 'episodes',
+        seriesId: 's',
+        seriesName: 'Severance',
+        episodes: [episode(1), episode(2)],
+      }),
+      {
+        title: 'Severance',
+        description: '**2 new episodes added**\nS01E01–E02',
+      }
+    );
   });
 });
