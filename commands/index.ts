@@ -5,6 +5,7 @@ import kick from './moderation/kick.ts';
 import purge from './moderation/purge.ts';
 import timeout from './moderation/timeout.ts';
 import unban from './moderation/unban.ts';
+import warn from './moderation/warn.ts';
 
 import poll from './utility/poll.ts';
 import remind from './utility/remind.ts';
@@ -26,6 +27,7 @@ export const commands: Command[] = [
   purge,
   timeout,
   unban,
+  warn,
   poll,
   remind,
   serverinfo,

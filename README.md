@@ -16,8 +16,10 @@ Greetings, dear user! I am Hanabi (花火, _fireworks_), your server's little he
 | `/timeout set member duration [reason]` | Timeout Members | Mutes a member for e.g. `10m`, `2h` or `3d` (max 28 days)                           |
 | `/timeout clear member [reason]`        | Timeout Members | Lifts a timeout early                                                               |
 | `/purge amount [user]`                  | Manage Messages | Bulk-deletes up to 100 recent messages, optionally from one user                    |
+| `/warn add member reason`               | Timeout Members | Warns a member, DMs them and counts their warnings                                  |
+| `/warn list user` · `/warn remove`      | Timeout Members | Shows someone's warnings, or removes one                                            |
 
-I refuse to act on yourself, on me, on the server owner, or on anyone whose highest role is equal to or above yours. Every action is written to the **mod log** channel, together with member joins (including account age) and leaves.
+I refuse to act on yourself, on me, on the server owner, or on anyone whose highest role is equal to or above yours. Every action is written to the **mod log** channel, together with member joins (including account age) and leaves. From the third warning on, I suggest a timeout. Warnings are saved to `storage/warnings.json`.
 
 To change who can use a command, go to _Server Settings → Integrations → Hanabi_.
 

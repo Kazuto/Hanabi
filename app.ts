@@ -4,6 +4,7 @@ import config from './core/config.ts';
 import safely from './core/safely.ts';
 import { levels } from './composables/useLevels.ts';
 import { reminders } from './composables/useReminders.ts';
+import { warnings } from './composables/useWarnings.ts';
 
 import {
   onReady,
@@ -63,5 +64,5 @@ process.once('SIGINT', () => void shutdown());
 process.once('SIGTERM', () => void shutdown());
 
 // Load before logging in so nothing can write over saved data.
-await Promise.all([reminders.load(), levels.load()]);
+await Promise.all([reminders.load(), levels.load(), warnings.load()]);
 await client.login(config.token);
