@@ -107,6 +107,28 @@ Slash commands are registered automatically on startup. With `DISCORD_GUILD_ID` 
 
 Any feature whose channel isn't configured is simply skipped.
 
+## Running with Docker
+
+The image runs me as an unprivileged user, and levels and reminders are kept in the `storage` volume, so they survive rebuilds.
+
+```sh
+cp .env.example .env   # then fill it in
+docker compose up -d --build
+docker compose logs -f
+```
+
+To update, run `git pull && docker compose up -d --build`.
+
+Only run one copy of me per bot token. Two copies would both react to everything, so you'd get double welcomes and double XP.
+
+To bring over levels and reminders from a previous install, stop the old bot first, then copy its `storage/` folder into the volume before the first start:
+
+```sh
+docker compose create
+docker compose cp storage/. hanabi:/app/storage/
+docker compose up -d
+```
+
 ## Development
 
 ```sh

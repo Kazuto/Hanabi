@@ -1,0 +1,15 @@
+services:
+  hanabi:
+    build: .
+    image: hanabi
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - storage:/app/storage
+    logging:
+      options:
+        max-size: 10m
+        max-file: '3'
+
+volumes:
+  storage:
