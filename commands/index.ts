@@ -10,6 +10,7 @@ import warn from './moderation/warn.ts';
 import poll from './utility/poll.ts';
 import remind from './utility/remind.ts';
 import serverinfo from './utility/serverinfo.ts';
+import settings from './utility/settings.ts';
 import userinfo from './utility/userinfo.ts';
 
 import birthday from './community/birthday.ts';
@@ -34,6 +35,7 @@ export const commands: Command[] = [
   poll,
   remind,
   serverinfo,
+  settings,
   userinfo,
   birthday,
   gamenight,

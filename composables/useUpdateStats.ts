@@ -1,59 +1,64 @@
-import type { Client, Guild } from 'discord.js';
-import config from '../core/config.ts';
+import type { Guild } from 'discord.js';
 import { toSmallCaps } from './useChannelNames.ts';
 import { levels, serverLevelFromXp } from './useLevels.ts';
+import { settingChannel, settings } from './useSettings.ts';
 
 // Discord only allows renaming a channel twice every 10 minutes, so a burst
 // of changes would otherwise pile up rate-limited requests.
 const MIN_INTERVAL = 5 * 60 * 1000;
 
 /**
- * Creates an updater that renames a stats channel to `render(guild)`,
- * at most once per interval.
+ * Creates an updater that renames a server's stats channel to its prefix
+ * and `value(guild)`, at most once per interval.
  */
 const createStatsChannel = (
-  channelId: string | undefined,
-  render: (guild: Guild) => string
+  key: 'memberCount' | 'serverLevel',
+  value: (guild: Guild) => number
 ) => {
-  let lastRename = 0;
-  let pending: NodeJS.Timeout | undefined;
+  const lastRename = new Map<string, number>();
+  const pending = new Set<string>();
 
-  const update = async (client: Client) => {
-    if (!channelId) return;
+  const update = async (guild: Guild) => {
+    const channel = settingChannel(guild, key);
 
-    const channel = client.channels.cache.get(channelId);
+    if (!channel) return;
 
-    if (!channel || channel.isDMBased()) return;
-
-    const name = toSmallCaps(render(channel.guild));
+    const label = `${settings.name(guild.id, key)} ${value(guild)}`;
+    const name = settings.restyle(guild.id) ? toSmallCaps(label) : label;
 
     if (channel.name === name) return;
 
-    lastRename = Date.now();
+    lastRename.set(guild.id, Date.now());
     await channel.setName(name);
   };
 
-  return (client: Client) => {
-    if (pending || !channelId) return;
+  return (guild: Guild) => {
+    if (pending.has(guild.id) || !settings.channel(guild.id, key)) return;
 
-    const delay = Math.max(0, lastRename + MIN_INTERVAL - Date.now());
+    const delay = Math.max(
+      0,
+      (lastRename.get(guild.id) ?? 0) + MIN_INTERVAL - Date.now()
+    );
 
-    pending = setTimeout(() => {
-      pending = undefined;
-      update(client).catch((error) =>
-        console.error(`Failed to update stats channel ${channelId}:`, error)
+    pending.add(guild.id);
+    setTimeout(() => {
+      pending.delete(guild.id);
+      update(guild).catch((error) =>
+        console.error(
+          `Failed to update the stats channel in ${guild.name}:`,
+          error
+        )
       );
     }, delay);
   };
 };
 
 export const updateMemberCount = createStatsChannel(
-  config.statsChannelId,
-  (guild) => `${config.statsChannelName} ${guild.memberCount}`
+  'memberCount',
+  (guild) => guild.memberCount
 );
 
 export const updateServerLevel = createStatsChannel(
-  config.levelStatsChannelId,
-  (guild) =>
-    `${config.levelStatsChannelName} ${serverLevelFromXp(levels.total(guild.id)).level}`
+  'serverLevel',
+  (guild) => serverLevelFromXp(levels.total(guild.id)).level
 );

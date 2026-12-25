@@ -1,6 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import type { APIEmbedField, ColorResolvable, Guild, User } from 'discord.js';
-import config from '../core/config.ts';
+import { settingChannel } from './useSettings.ts';
 
 interface ModLogEntry {
   title: string;
@@ -15,9 +15,7 @@ export const logToModLog = async (
   guild: Guild,
   { title, color, user, moderator, reason, fields = [] }: ModLogEntry
 ) => {
-  if (!config.modLogChannelId) return;
-
-  const channel = guild.channels.cache.get(config.modLogChannelId);
+  const channel = settingChannel(guild, 'modLog');
 
   if (!channel?.isSendable()) return;
 

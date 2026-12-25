@@ -9,12 +9,12 @@ import {
 } from 'discord.js';
 import { ephemeral } from '../../core/command.ts';
 import type { Command } from '../../core/command.ts';
-import config from '../../core/config.ts';
 import {
   gameNights,
   parseDay,
   parseTime,
 } from '../../composables/useGameNights.ts';
+import { settingChannel, settings } from '../../composables/useSettings.ts';
 import {
   addDays,
   dateKey,
@@ -32,15 +32,16 @@ const dayLabel = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-const startLabel = new Intl.DateTimeFormat('en-US', {
-  weekday: 'short',
-  month: 'short',
-  day: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-  timeZone: config.timezone,
-});
+const startLabel = (timeZone: string) =>
+  new Intl.DateTimeFormat('en-US', {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+  });
 
 export default {
   data: new SlashCommandBuilder()
@@ -129,9 +130,10 @@ export default {
     }
 
     const now = Date.now();
+    const timezone = settings.timezone(guild.id);
     const day = parseDay(
       interaction.options.getString('day', true),
-      localTime(now)
+      localTime(now, timezone)
     );
     const clock = parseTime(interaction.options.getString('time', true));
 
@@ -143,7 +145,7 @@ export default {
       );
     }
 
-    const startsAt = fromLocalTime({ ...day, ...clock });
+    const startsAt = fromLocalTime({ ...day, ...clock }, timezone);
 
     if (startsAt <= now + 60_000) {
       return interaction.reply(
@@ -154,10 +156,7 @@ export default {
     const channel =
       interaction.options.getChannel('channel', false, [
         ChannelType.GuildVoice,
-      ]) ??
-      (config.gameNightChannelId
-        ? guild.channels.cache.get(config.gameNightChannelId)
-        : undefined);
+      ]) ?? settingChannel(guild, 'gameNight');
 
     if (!channel?.isVoiceBased()) {
       return interaction.reply(ephemeral('Pick a voice channel to meet in.'));
@@ -196,21 +195,23 @@ export default {
 
   async autocomplete(interaction) {
     const query = interaction.options.getFocused().toLowerCase();
+    const timezone = settings.timezone(interaction.guild.id);
 
     if (interaction.options.getSubcommand() === 'cancel') {
+      const label = startLabel(timezone);
       const choices = gameNights
         .upcoming(interaction.guild.id)
         .filter(({ name }) => name.toLowerCase().includes(query))
         .slice(0, 25)
         .map(({ eventId, name, startsAt }) => ({
-          name: `${name} · ${startLabel.format(startsAt)}`.slice(0, 100),
+          name: `${name} · ${label.format(startsAt)}`.slice(0, 100),
           value: eventId,
         }));
 
       return interaction.respond(choices);
     }
 
-    const today = localTime(Date.now());
+    const today = localTime(Date.now(), timezone);
     const choices = Array.from({ length: SUGGESTED_DAYS }, (_, offset) => {
       const date = addDays(today, offset);
       const label = dayLabel.format(

@@ -1,11 +1,16 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { AnyThreadChannel } from 'discord.js';
-import config from '../core/config.ts';
+import { settings } from '../composables/useSettings.ts';
 
 const VOTES = ['👍', '👎'];
 
 export default async (thread: AnyThreadChannel, newlyCreated: boolean) => {
-  if (!newlyCreated || thread.parentId !== config.suggestionsChannelId) return;
+  if (
+    !newlyCreated ||
+    thread.parentId !== settings.channel(thread.guild.id, 'suggestions')
+  ) {
+    return;
+  }
 
   // The post's first message can arrive a moment after the post itself.
   const message = await thread.fetchStarterMessage().catch(async () => {

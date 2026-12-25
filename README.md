@@ -48,7 +48,7 @@ Reminders are saved to `storage/reminders.json`, so they survive restarts.
 - **Game nights**: everyone who clicks _Interested_ on the event gets pinged 15 minutes before. I start the event on time (which notifies them again) and end it once the voice channel has been empty for a while.
 - **Temporary voice channels**: joining the "join to create" channel gives you your own voice channel (e.g. `ᴋᴀᴢᴜᴛᴏ's ᴄʜᴀɴɴᴇʟ`) that you can rename and limit. It's deleted once everyone has left.
 
-Times use the `TIMEZONE` setting (default `Europe/Berlin`).
+Times use the server's time zone (`/settings timezone`, default `Europe/Berlin`).
 
 ### Fun
 
@@ -78,9 +78,9 @@ Members keep every reward role up to their level, so a level 12 member has both 
 
 ### Server
 
-- Restyles new channels to match the server: `off-topic` becomes `ᴏғғ-ᴛᴏᴘɪᴄ`, and a category `💬 chat` becomes `💬「CHAT」`. This only happens when a channel is created, so renaming it afterwards sticks, and giving Hanabi access to an existing channel doesn't restyle it.
+- If the server turns it on with `/settings restyle`, I restyle new channels: `off-topic` becomes `ᴏғғ-ᴛᴏᴘɪᴄ`, and a category `💬 chat` becomes `💬「CHAT」`. This only happens when a channel is created, so renaming it afterwards sticks, and giving Hanabi access to an existing channel doesn't restyle it.
 - Welcomes new members in the welcome channel. With Discord's rules screening on, I wait until they've accepted the rules.
-- Keeps a channel named after the member count, e.g. `ᴜsᴇʀs: 128` (stats names use the same small caps as other channels). Discord only allows renaming a channel twice per 10 minutes, so I update it at most every 5 minutes.
+- Keeps a channel named after the member count, e.g. `Users: 128` (or `ᴜsᴇʀs: 128` with restyling on). Discord only allows renaming a channel twice per 10 minutes, so I update it at most every 5 minutes.
 - Says hello in the dev channel when I start up.
 - Adds 👍 and 👎 to new posts in the suggestions forum, so people can vote.
 
@@ -102,42 +102,50 @@ Requires **Node.js 24** or newer. TypeScript runs directly, without a build step
 
    Then drag Hanabi's role **above** the roles of the members it should be able to moderate, above any level reward roles and above the birthday role.
 
+   With **Public Bot** turned off (under **Bot**), only you can add me, and only to servers where you have Manage Server. To add me to someone else's server, turn it on, send them the link, and turn it off again once I've joined.
+
 4. Configure and start:
 
    ```sh
-   cp .env.example .env   # then fill in at least DISCORD_TOKEN and DISCORD_GUILD_ID
+   cp .env.example .env   # then fill in at least DISCORD_TOKEN
    npm install
    npm start
    ```
 
-Slash commands are registered automatically on startup. With `DISCORD_GUILD_ID` set they show up immediately; without it they're registered globally.
+5. In each server, run `/settings show` and pick channels with `/settings channel`.
+
+Slash commands are registered automatically on startup, for every server I'm in.
+
+### Server settings
+
+Each server sets me up on its own with `/settings`, which needs **Manage Server**. Levels, birthdays, warnings and settings are kept per server, so one copy of me can look after several servers.
+
+| Command                               | What it does                                                                                                                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/settings show`                      | Shows all settings and warns about permissions I'm missing                                                                                                                   |
+| `/settings channel setting [channel]` | Picks the channel for welcomes, the mod log, level-ups, birthdays, suggestions, game nights, "join to create", member count or server level. Leave it empty to turn that off |
+| `/settings role setting [role]`       | Picks the birthday role                                                                                                                                                      |
+| `/settings name setting [prefix]`     | Changes the prefix of the member count or server level channel                                                                                                               |
+| `/settings timezone [zone]`           | Time zone for birthdays and game nights                                                                                                                                      |
+| `/settings restyle enabled`           | Gives new channels small-caps names (off by default)                                                                                                                         |
+
+Any feature without a channel is simply off.
 
 ### Configuration
 
-| Variable                          | Required | Purpose                                                           |
-| --------------------------------- | -------- | ----------------------------------------------------------------- |
-| `DISCORD_TOKEN`                   | yes      | Bot token                                                         |
-| `DISCORD_GUILD_ID`                |          | Server to register commands in (instant updates)                  |
-| `DISCORD_WELCOME_CHANNEL_ID`      |          | Where to welcome new members                                      |
-| `DISCORD_MOD_LOG_CHANNEL_ID`      |          | Where moderation actions, joins and leaves are logged             |
-| `DISCORD_BOT_DEV_CHANNEL_ID`      |          | Where I announce that I'm online                                  |
-| `DISCORD_LEVEL_UP_CHANNEL_ID`     |          | Where level-ups are announced                                     |
-| `DISCORD_STATS_CHANNEL_ID`        |          | Channel to rename with the member count                           |
-| `DISCORD_STATS_CHANNEL_NAME`      |          | Prefix for that name (default `Users`)                            |
-| `DISCORD_SERVER_LEVEL_CHANNEL_ID` |          | Channel to rename with the server level                           |
-| `DISCORD_SERVER_LEVEL_NAME`       |          | Prefix for that name (default `Server Level`)                     |
-| `TIMEZONE`                        |          | Time zone for birthdays and game nights (default `Europe/Berlin`) |
-| `DISCORD_BIRTHDAY_CHANNEL_ID`     |          | Where birthdays are celebrated                                    |
-| `DISCORD_BIRTHDAY_ROLE_ID`        |          | Role members get on their birthday                                |
-| `DISCORD_GAME_NIGHT_CHANNEL_ID`   |          | Default voice channel for game nights                             |
-| `DISCORD_TEMP_VOICE_CHANNEL_ID`   |          | "Join to create" voice channel                                    |
-| `DISCORD_SUGGESTIONS_CHANNEL_ID`  |          | Forum whose new posts get 👍 and 👎                               |
-| `DISCORD_JELLYFIN_CHANNEL_ID`     |          | Where new Jellyfin items are announced                            |
-| `JELLYFIN_URL`                    |          | How I reach Jellyfin, e.g. `http://192.168.1.10:8096`             |
-| `JELLYFIN_API_KEY`                |          | Jellyfin API key                                                  |
-| `JELLYFIN_PUBLIC_URL`             |          | Address people open Jellyfin at, for links in posts               |
+| Variable                      | Required | Purpose                                                                 |
+| ----------------------------- | -------- | ----------------------------------------------------------------------- |
+| `DISCORD_TOKEN`               | yes      | Bot token                                                               |
+| `DISCORD_BOT_DEV_CHANNEL_ID`  |          | Where I announce that I'm online                                        |
+| `TIMEZONE`                    |          | Time zone for servers that haven't picked one (default `Europe/Berlin`) |
+| `DISCORD_JELLYFIN_CHANNEL_ID` |          | Where new Jellyfin items are announced                                  |
+| `JELLYFIN_URL`                |          | How I reach Jellyfin, e.g. `http://192.168.1.10:8096`                   |
+| `JELLYFIN_API_KEY`            |          | Jellyfin API key                                                        |
+| `JELLYFIN_PUBLIC_URL`         |          | Address people open Jellyfin at, for links in posts                     |
 
-Any feature whose channel isn't configured is simply skipped.
+These are for the bot as a whole. Jellyfin stays here on purpose: it's your library, so only you decide where it's announced.
+
+Older versions read the server's channels from `.env` too (`DISCORD_WELCOME_CHANNEL_ID` and so on). On the first start I copy them into the settings of the server they belong to. After that they're ignored and can be removed, and `DISCORD_GUILD_ID` isn't needed anymore.
 
 ## Running with Docker
 
@@ -174,4 +182,4 @@ npm run lint:fix    # auto-fix formatting and lint issues
 
 To add a command, create a file in `commands/` that exports `{ data, execute } satisfies Command` and add it to `commands/index.ts`.
 
-When adding a setting, read it in `core/config.ts` and also list it under `environment:` in `compose.yaml`, or it won't reach the Docker container.
+A new server setting is one entry in `CHANNEL_SETTINGS`, `ROLE_SETTINGS` or `NAME_SETTINGS` in `composables/useSettings.ts`. It shows up in `/settings` by itself; read it with `settingChannel(guild, key)` or `settings.role(guild.id, key)`. A setting for the whole bot goes in `core/config.ts` and under `environment:` in `compose.yaml`, or it won't reach the Docker container.

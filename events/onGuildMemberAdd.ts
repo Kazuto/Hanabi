@@ -5,7 +5,7 @@ import { updateMemberCount } from '../composables/useUpdateStats.ts';
 import { welcome } from '../composables/useWelcome.ts';
 
 export default async (member: GuildMember) => {
-  updateMemberCount(member.client);
+  updateMemberCount(member.guild);
 
   await logToModLog(member.guild, {
     title: 'Member joined',

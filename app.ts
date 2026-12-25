@@ -6,6 +6,7 @@ import { birthdays } from './composables/useBirthdays.ts';
 import { gameNights } from './composables/useGameNights.ts';
 import { levels } from './composables/useLevels.ts';
 import { reminders } from './composables/useReminders.ts';
+import { settings } from './composables/useSettings.ts';
 import { tempVoice } from './composables/useTempVoice.ts';
 import { warnings } from './composables/useWarnings.ts';
 
@@ -75,6 +76,7 @@ process.once('SIGTERM', () => void shutdown());
 
 // Load before logging in so nothing can write over saved data.
 await Promise.all([
+  settings.load(),
   reminders.load(),
   levels.load(),
   birthdays.load(),

@@ -1,10 +1,8 @@
 import type { GuildMember } from 'discord.js';
-import config from '../core/config.ts';
+import { settingChannel } from './useSettings.ts';
 
 export const welcome = async (member: GuildMember) => {
-  if (!config.welcomeChannelId) return;
-
-  const channel = member.guild.channels.cache.get(config.welcomeChannelId);
+  const channel = settingChannel(member.guild, 'welcome');
 
   if (!channel?.isSendable()) return;
 

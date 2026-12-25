@@ -10,6 +10,7 @@ import {
   updateServerLevel,
 } from '../composables/useUpdateStats.ts';
 import { startReminderScheduler } from '../composables/useReminders.ts';
+import { importLegacySettings } from '../composables/useSettings.ts';
 import { cleanUpTempVoice } from '../composables/useTempVoice.ts';
 import config from '../core/config.ts';
 
@@ -19,34 +20,37 @@ const registerCommands = async (client: Client<true>) => {
     contexts: [InteractionContextType.Guild],
   }));
 
-  if (!config.guildId) {
-    await client.application.commands.set(body);
-    console.info(`Registered ${body.length} global slash commands.`);
-    return;
+  await client.application.commands.set(body);
+  console.info(`Registered ${body.length} slash commands.`);
+
+  // Commands used to be registered for a single server. Those copies would
+  // show up next to the global ones.
+  for (const guild of client.guilds.cache.values()) {
+    const old = await guild.commands.fetch().catch(() => undefined);
+
+    if (!old?.size) continue;
+
+    await guild.commands.set([]);
+    console.info(`Removed the old server-only commands from ${guild.name}.`);
   }
-
-  const guild = client.guilds.cache.get(config.guildId);
-
-  if (!guild) {
-    console.warn(
-      `DISCORD_GUILD_ID is set to ${config.guildId}, but I'm not in that server. Skipping command registration.`
-    );
-    return;
-  }
-
-  await guild.commands.set(body);
-  console.info(`Registered ${body.length} slash commands in ${guild.name}.`);
 };
 
 export default async (client: Client<true>) => {
-  console.info(`Discord bot ready. Logged in as ${client.user.tag}!`);
+  console.info(
+    `Discord bot ready. Logged in as ${client.user.tag} in ${client.guilds.cache.size} server(s)!`
+  );
 
+  await importLegacySettings(client);
   await registerCommands(client);
 
   startReminderScheduler(client);
   startVoiceXp(client);
-  updateMemberCount(client);
-  updateServerLevel(client);
+
+  for (const guild of client.guilds.cache.values()) {
+    updateMemberCount(guild);
+    updateServerLevel(guild);
+  }
+
   startBirthdays(client);
   startGameNights(client);
   startJellyfinFeed(client);

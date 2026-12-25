@@ -6,8 +6,8 @@ import type {
   MessageCreateOptions,
   Role,
 } from 'discord.js';
-import config from '../core/config.ts';
 import { levelFromXp, levels, serverLevelFromXp } from './useLevels.ts';
+import { settingChannel } from './useSettings.ts';
 import { updateServerLevel } from './useUpdateStats.ts';
 
 const MESSAGE_XP = { min: 15, max: 25 };
@@ -51,9 +51,7 @@ export const syncRewardRoles = async (member: GuildMember, level: number) => {
 };
 
 const announce = async (guild: Guild, options: MessageCreateOptions) => {
-  if (!config.levelUpChannelId) return;
-
-  const channel = guild.channels.cache.get(config.levelUpChannelId);
+  const channel = settingChannel(guild, 'levelUp');
 
   if (!channel?.isSendable()) return;
 
@@ -86,7 +84,7 @@ export const awardXp = async (member: GuildMember, amount: number) => {
   const serverLevel = serverLevelFromXp(serverBefore + after - before).level;
 
   if (serverLevel > serverLevelFromXp(serverBefore).level) {
-    updateServerLevel(member.client);
+    updateServerLevel(guild);
 
     await announce(guild, {
       content: `🎇 **${guild.name}** reached **server level ${serverLevel}**! ${member} pushed it over the edge. Thanks for hanging out, everyone!`,

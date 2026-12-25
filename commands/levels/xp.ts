@@ -24,7 +24,7 @@ const describeChange = async (
   // Admin changes can move people down too, so re-check every reward.
   if (member) await syncRewardRoles(member, level);
   await levels.flush();
-  updateServerLevel(interaction.client);
+  updateServerLevel(interaction.guild);
 
   return interaction.editReply(
     `${user.username} now has ${change.after.toLocaleString()} XP (level ${level}).`

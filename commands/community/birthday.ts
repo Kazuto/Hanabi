@@ -7,6 +7,7 @@ import {
   isValidBirthday,
   MONTHS,
 } from '../../composables/useBirthdays.ts';
+import { settings } from '../../composables/useSettings.ts';
 import { localTime } from '../../composables/useTime.ts';
 
 const MAX_LISTED = 20;
@@ -90,7 +91,10 @@ export default {
 
       case 'list': {
         const upcoming = birthdays
-          .upcoming(guild.id, localTime(Date.now()))
+          .upcoming(
+            guild.id,
+            localTime(Date.now(), settings.timezone(guild.id))
+          )
           .filter(({ userId }) => guild.members.cache.has(userId));
 
         if (upcoming.length === 0) {

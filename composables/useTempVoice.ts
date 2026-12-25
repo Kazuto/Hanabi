@@ -1,8 +1,8 @@
 import { ChannelType, PermissionFlagsBits } from 'discord.js';
 import type { Client, VoiceBasedChannel, VoiceState } from 'discord.js';
-import config from '../core/config.ts';
 import { toSmallCaps } from './useChannelNames.ts';
 import { createJsonFile } from './useJsonFile.ts';
+import { settings } from './useSettings.ts';
 
 export const createTempVoiceStore = (file: URL) => {
   const json = createJsonFile(file);
@@ -85,8 +85,12 @@ const createFor = async (state: VoiceState) => {
         deny: overwrite.deny,
       })) ?? [];
 
+    const name = `${member.displayName}'s channel`;
     const channel = await guild.channels.create({
-      name: toSmallCaps(`${member.displayName}'s channel`).slice(0, 100),
+      name: (settings.restyle(guild.id) ? toSmallCaps(name) : name).slice(
+        0,
+        100
+      ),
       type: ChannelType.GuildVoice,
       parent: lobby.parentId,
       // The owner may rename it, set a limit and move people out.
@@ -119,7 +123,7 @@ export const handleTempVoice = async (
   if (
     newState.channelId &&
     newState.channelId !== oldState.channelId &&
-    newState.channelId === config.tempVoiceChannelId
+    newState.channelId === settings.channel(newState.guild.id, 'tempVoice')
   ) {
     await createFor(newState);
   }

@@ -1,7 +1,7 @@
 import { userMention } from 'discord.js';
 import type { Client, Guild } from 'discord.js';
-import config from '../core/config.ts';
 import { createJsonFile } from './useJsonFile.ts';
+import { settingChannel, settings } from './useSettings.ts';
 import { addDays, dateKey, localTime } from './useTime.ts';
 import type { LocalDate } from './useTime.ts';
 
@@ -130,18 +130,21 @@ const listNames = (names: string[]) =>
     ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
     : (names[0] ?? '');
 
-let warnedAboutRole = false;
+const warnedAboutRole = new Set<string>();
 
 const celebrate = async (guild: Guild, now: number) => {
-  const today = localTime(now);
-  const role = config.birthdayRoleId
-    ? guild.roles.cache.get(config.birthdayRoleId)
-    : undefined;
+  const roleId = settings.role(guild.id, 'birthday');
+  const role = roleId ? guild.roles.cache.get(roleId) : undefined;
+  const channel = settingChannel(guild, 'birthday');
 
-  if (role && !role.editable && !warnedAboutRole) {
-    warnedAboutRole = true;
+  if (!role && !channel) return;
+
+  const today = localTime(now, settings.timezone(guild.id));
+
+  if (role && !role.editable && !warnedAboutRole.has(guild.id)) {
+    warnedAboutRole.add(guild.id);
     console.warn(
-      `Can't manage the birthday role ${role.name}. Hanabi needs Manage Roles and a higher role.`
+      `Can't manage the birthday role ${role.name} in ${guild.name}. Hanabi needs Manage Roles and a higher role.`
     );
   }
 
@@ -177,10 +180,6 @@ const celebrate = async (guild: Guild, now: number) => {
       await member.roles.add(canManageRole, 'Happy birthday!');
     }
   }
-
-  const channel = config.birthdayChannelId
-    ? guild.channels.cache.get(config.birthdayChannelId)
-    : undefined;
 
   if (!channel?.isSendable()) return;
 
