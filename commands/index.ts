@@ -11,6 +11,11 @@ import remind from './utility/remind.ts';
 import serverinfo from './utility/serverinfo.ts';
 import userinfo from './utility/userinfo.ts';
 
+import eightBall from './fun/8ball.ts';
+import coinflip from './fun/coinflip.ts';
+import roll from './fun/roll.ts';
+import trivia from './fun/trivia.ts';
+
 export const commands: Command[] = [
   ban,
   kick,
@@ -21,6 +26,10 @@ export const commands: Command[] = [
   remind,
   serverinfo,
   userinfo,
+  eightBall,
+  coinflip,
+  roll,
+  trivia,
 ];
 
 export const commandsByName = new Map(
