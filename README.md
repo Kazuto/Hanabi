@@ -35,6 +35,17 @@ To change who can use a command, go to _Server Settings → Integrations → Han
 
 Reminders are saved to `storage/reminders.json`, so they survive restarts.
 
+### Community
+
+| Command                               | What it does                                  |
+| ------------------------------------- | --------------------------------------------- |
+| `/birthday set day month`             | Saves your birthday (no year)                 |
+| `/birthday remove` · `/birthday list` | Forgets your birthday, or shows upcoming ones |
+
+- **Birthdays** are celebrated at 9:00 in the birthday channel, and the birthday role is given for the day. February 29th birthdays are celebrated on the 28th in other years.
+
+Times use the `TIMEZONE` setting (default `Europe/Berlin`).
+
 ### Fun
 
 | Command           | What it does                                            |
@@ -80,7 +91,7 @@ Requires **Node.js 24** or newer. TypeScript runs directly, without a build step
    https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&scope=bot+applications.commands&permissions=1099780156438
    ```
 
-   Then drag Hanabi's role **above** the roles of the members it should be able to moderate, and above any level reward roles.
+   Then drag Hanabi's role **above** the roles of the members it should be able to moderate, above any level reward roles and above the birthday role.
 
 4. Configure and start:
 
@@ -94,18 +105,21 @@ Slash commands are registered automatically on startup. With `DISCORD_GUILD_ID` 
 
 ### Configuration
 
-| Variable                          | Required | Purpose                                               |
-| --------------------------------- | -------- | ----------------------------------------------------- |
-| `DISCORD_TOKEN`                   | yes      | Bot token                                             |
-| `DISCORD_GUILD_ID`                |          | Server to register commands in (instant updates)      |
-| `DISCORD_WELCOME_CHANNEL_ID`      |          | Where to welcome new members                          |
-| `DISCORD_MOD_LOG_CHANNEL_ID`      |          | Where moderation actions, joins and leaves are logged |
-| `DISCORD_BOT_DEV_CHANNEL_ID`      |          | Where I announce that I'm online                      |
-| `DISCORD_LEVEL_UP_CHANNEL_ID`     |          | Where level-ups are announced                         |
-| `DISCORD_STATS_CHANNEL_ID`        |          | Channel to rename with the member count               |
-| `DISCORD_STATS_CHANNEL_NAME`      |          | Prefix for that name (default `Users`)                |
-| `DISCORD_SERVER_LEVEL_CHANNEL_ID` |          | Channel to rename with the server level               |
-| `DISCORD_SERVER_LEVEL_NAME`       |          | Prefix for that name (default `Server Level`)         |
+| Variable                          | Required | Purpose                                                           |
+| --------------------------------- | -------- | ----------------------------------------------------------------- |
+| `DISCORD_TOKEN`                   | yes      | Bot token                                                         |
+| `DISCORD_GUILD_ID`                |          | Server to register commands in (instant updates)                  |
+| `DISCORD_WELCOME_CHANNEL_ID`      |          | Where to welcome new members                                      |
+| `DISCORD_MOD_LOG_CHANNEL_ID`      |          | Where moderation actions, joins and leaves are logged             |
+| `DISCORD_BOT_DEV_CHANNEL_ID`      |          | Where I announce that I'm online                                  |
+| `DISCORD_LEVEL_UP_CHANNEL_ID`     |          | Where level-ups are announced                                     |
+| `DISCORD_STATS_CHANNEL_ID`        |          | Channel to rename with the member count                           |
+| `DISCORD_STATS_CHANNEL_NAME`      |          | Prefix for that name (default `Users`)                            |
+| `DISCORD_SERVER_LEVEL_CHANNEL_ID` |          | Channel to rename with the server level                           |
+| `DISCORD_SERVER_LEVEL_NAME`       |          | Prefix for that name (default `Server Level`)                     |
+| `TIMEZONE`                        |          | Time zone for birthdays and game nights (default `Europe/Berlin`) |
+| `DISCORD_BIRTHDAY_CHANNEL_ID`     |          | Where birthdays are celebrated                                    |
+| `DISCORD_BIRTHDAY_ROLE_ID`        |          | Role members get on their birthday                                |
 
 Any feature whose channel isn't configured is simply skipped.
 

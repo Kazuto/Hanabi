@@ -1,6 +1,7 @@
 import { InteractionContextType } from 'discord.js';
 import type { Client } from 'discord.js';
 import { commands } from '../commands/index.ts';
+import { startBirthdays } from '../composables/useBirthdays.ts';
 import { startVoiceXp } from '../composables/useLevelUps.ts';
 import {
   updateMemberCount,
@@ -43,6 +44,7 @@ export default async (client: Client<true>) => {
   startVoiceXp(client);
   updateMemberCount(client);
   updateServerLevel(client);
+  startBirthdays(client);
 
   if (!config.devChannelId) return;
 

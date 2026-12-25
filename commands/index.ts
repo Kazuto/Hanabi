@@ -12,6 +12,8 @@ import remind from './utility/remind.ts';
 import serverinfo from './utility/serverinfo.ts';
 import userinfo from './utility/userinfo.ts';
 
+import birthday from './community/birthday.ts';
+
 import leaderboard from './levels/leaderboard.ts';
 import rank from './levels/rank.ts';
 import xp from './levels/xp.ts';
@@ -32,6 +34,7 @@ export const commands: Command[] = [
   remind,
   serverinfo,
   userinfo,
+  birthday,
   leaderboard,
   rank,
   xp,
