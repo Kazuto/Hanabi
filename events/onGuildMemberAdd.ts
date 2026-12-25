@@ -1,18 +1,15 @@
-import { Client, GuildMember, TextChannel } from 'discord.js';
-import useUpdateStats from '../composables/useUpdateStats.ts';
+import type { GuildMember } from 'discord.js';
+import { updateMemberCount } from '../composables/useUpdateStats.ts';
+import config from '../core/config.ts';
 
-export default async (client: Client, member: GuildMember) => {
-  const { DISCORD_WELCOME_CHANNEL_ID: channelId } = process.env;
+export default async (member: GuildMember) => {
+  updateMemberCount(member.client);
 
-  if (channelId === undefined) return;
+  if (!config.welcomeChannelId) return;
 
-  const channel: TextChannel = member.guild.channels.cache.find(
-    (channel) => channel.id === channelId
-  ) as TextChannel;
+  const channel = member.guild.channels.cache.get(config.welcomeChannelId);
 
-  if (!channel) return;
+  if (!channel?.isSendable()) return;
 
-  channel.send(`Welcome to the server, ${member}`);
-
-  await useUpdateStats(client);
+  await channel.send(`Welcome to the server, ${member}!`);
 };

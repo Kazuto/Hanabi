@@ -1,22 +1,46 @@
-import { Client, TextChannel } from 'discord.js';
-import useUpdateStats from '../composables/useUpdateStats.ts';
+import { InteractionContextType } from 'discord.js';
+import type { Client } from 'discord.js';
+import { commands } from '../commands/index.ts';
+import { updateMemberCount } from '../composables/useUpdateStats.ts';
+import config from '../core/config.ts';
 
-export default async (client: Client) => {
-  if (client.user === null || client.user.tag === null) return;
+const registerCommands = async (client: Client<true>) => {
+  const body = commands.map((command) => ({
+    ...command.data.toJSON(),
+    contexts: [InteractionContextType.Guild],
+  }));
 
-  const { DISCORD_BOT_DEV_CHANNEL_ID: channelId } = process.env;
+  if (!config.guildId) {
+    await client.application.commands.set(body);
+    console.info(`Registered ${body.length} global slash commands.`);
+    return;
+  }
 
-  if (channelId === undefined) return;
+  const guild = client.guilds.cache.get(config.guildId);
 
-  console.info(`Discord bot ready. Logged in as ${client.user.tag}! 🚀`);
+  if (!guild) {
+    console.warn(
+      `DISCORD_GUILD_ID is set to ${config.guildId}, but I'm not in that server. Skipping command registration.`
+    );
+    return;
+  }
 
-  const channel: TextChannel = client.channels.cache.get(
-    channelId
-  ) as TextChannel;
+  await guild.commands.set(body);
+  console.info(`Registered ${body.length} slash commands in ${guild.name}.`);
+};
 
-  if (!channel) return;
+export default async (client: Client<true>) => {
+  console.info(`Discord bot ready. Logged in as ${client.user.tag}!`);
 
-  await useUpdateStats(client);
+  await registerCommands(client);
+
+  updateMemberCount(client);
+
+  if (!config.devChannelId) return;
+
+  const channel = client.channels.cache.get(config.devChannelId);
+
+  if (!channel?.isSendable()) return;
 
   await channel.send(`Tadaima mina-san!`);
 };

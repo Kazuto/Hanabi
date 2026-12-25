@@ -1,32 +1,48 @@
-import { config } from 'dotenv';
-config();
-
+import { Events, RESTEvents } from 'discord.js';
 import client from './core/client.ts';
-import { Events, GuildMember, Message, PartialGuildMember } from 'discord.js';
+import config from './core/config.ts';
+import safely from './core/safely.ts';
 
 import {
   onReady,
   onGuildMemberAdd,
   onGuildMemberRemove,
-  onMessageCreate,
+  onInteractionCreate,
 } from './events/index.ts';
 
-client.once(Events.ClientReady, async () => await onReady(client));
+if (!config.token) {
+  console.error(
+    'DISCORD_TOKEN is missing. Copy .env.example to .env and fill it in.'
+  );
+  process.exit(1);
+}
 
-client.on(
-  Events.GuildMemberAdd,
-  async (member: GuildMember) => await onGuildMemberAdd(client, member)
-);
+// Keep a single failed API call from taking the whole bot down.
+process.on('unhandledRejection', (error) => {
+  console.error('Unhandled rejection:', error);
+});
 
-client.on(
-  Events.GuildMemberRemove,
-  async (member: GuildMember | PartialGuildMember) =>
-    await onGuildMemberRemove(client, member)
-);
+client.on(Events.Error, (error) => console.error('Client error:', error));
 
-client.on(
-  Events.MessageCreate,
-  async (message: Message) => await onMessageCreate(message)
-);
+// discord.js waits out rate limits silently, which otherwise looks like a hang.
+client.rest.on(RESTEvents.RateLimited, ({ method, route, retryAfter }) => {
+  console.warn(
+    `Rate limited on ${method.toUpperCase()} ${route}, retrying in ${Math.ceil(retryAfter / 1000)}s`
+  );
+});
 
-client.login(process.env.DISCORD_TOKEN);
+client.once(Events.ClientReady, safely('Startup', onReady));
+client.on(Events.GuildMemberAdd, safely('Member join', onGuildMemberAdd));
+client.on(Events.GuildMemberRemove, onGuildMemberRemove);
+client.on(Events.InteractionCreate, safely('Interaction', onInteractionCreate));
+
+const shutdown = async () => {
+  console.info('Shutting down…');
+  await client.destroy();
+  process.exit(0);
+};
+
+process.once('SIGINT', () => void shutdown());
+process.once('SIGTERM', () => void shutdown());
+
+await client.login(config.token);
