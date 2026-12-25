@@ -33,7 +33,10 @@ client.rest.on(RESTEvents.RateLimited, ({ method, route, retryAfter }) => {
 
 client.once(Events.ClientReady, safely('Startup', onReady));
 client.on(Events.GuildMemberAdd, safely('Member join', onGuildMemberAdd));
-client.on(Events.GuildMemberRemove, onGuildMemberRemove);
+client.on(
+  Events.GuildMemberRemove,
+  safely('Member leave', onGuildMemberRemove)
+);
 client.on(Events.InteractionCreate, safely('Interaction', onInteractionCreate));
 
 const shutdown = async () => {
