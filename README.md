@@ -151,6 +151,8 @@ docker compose logs -f
 
 To update, run `git pull && docker compose up -d --build`.
 
+Instead of a `.env` file, the settings can also come from your Docker manager (e.g. stack variables in Dockhand or Portainer, including ones marked as secret). `compose.yaml` passes every setting through to the container.
+
 Only run one copy of me per bot token. Two copies would both react to everything, so you'd get double welcomes and double XP.
 
 To bring over levels and reminders from a previous install, stop the old bot first, then copy its `storage/` folder into the volume before the first start:
@@ -171,3 +173,5 @@ npm run lint:fix    # auto-fix formatting and lint issues
 ```
 
 To add a command, create a file in `commands/` that exports `{ data, execute } satisfies Command` and add it to `commands/index.ts`.
+
+When adding a setting, read it in `core/config.ts` and also list it under `environment:` in `compose.yaml`, or it won't reach the Docker container.
