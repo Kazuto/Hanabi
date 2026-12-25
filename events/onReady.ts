@@ -1,7 +1,11 @@
 import { InteractionContextType } from 'discord.js';
 import type { Client } from 'discord.js';
 import { commands } from '../commands/index.ts';
-import { updateMemberCount } from '../composables/useUpdateStats.ts';
+import { startVoiceXp } from '../composables/useLevelUps.ts';
+import {
+  updateMemberCount,
+  updateServerLevel,
+} from '../composables/useUpdateStats.ts';
 import { startReminderScheduler } from '../composables/useReminders.ts';
 import config from '../core/config.ts';
 
@@ -36,7 +40,9 @@ export default async (client: Client<true>) => {
   await registerCommands(client);
 
   startReminderScheduler(client);
+  startVoiceXp(client);
   updateMemberCount(client);
+  updateServerLevel(client);
 
   if (!config.devChannelId) return;
 

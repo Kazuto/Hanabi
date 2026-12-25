@@ -2,6 +2,7 @@ import { Events, RESTEvents } from 'discord.js';
 import client from './core/client.ts';
 import config from './core/config.ts';
 import safely from './core/safely.ts';
+import { levels } from './composables/useLevels.ts';
 import { reminders } from './composables/useReminders.ts';
 
 import {
@@ -10,6 +11,7 @@ import {
   onGuildMemberAdd,
   onGuildMemberRemove,
   onInteractionCreate,
+  onMessageCreate,
 } from './events/index.ts';
 
 if (!config.token) {
@@ -40,10 +42,14 @@ client.on(
   safely('Member leave', onGuildMemberRemove)
 );
 client.on(Events.InteractionCreate, safely('Interaction', onInteractionCreate));
+client.on(Events.MessageCreate, safely('Message XP', onMessageCreate));
 client.on(Events.ChannelCreate, safely('Channel rename', onChannelCreate));
 
 const shutdown = async () => {
   console.info('Shutting down…');
+  await levels.flush().catch((error) => {
+    console.error('Failed to save levels:', error);
+  });
   await client.destroy();
   process.exit(0);
 };
@@ -52,5 +58,5 @@ process.once('SIGINT', () => void shutdown());
 process.once('SIGTERM', () => void shutdown());
 
 // Load before logging in so nothing can write over saved data.
-await reminders.load();
+await Promise.all([reminders.load(), levels.load()]);
 await client.login(config.token);

@@ -6,6 +6,7 @@ import {
   userMention,
 } from 'discord.js';
 import type { Command } from '../../core/command.ts';
+import { levels, serverLevelFromXp } from '../../composables/useLevels.ts';
 
 export default {
   data: new SlashCommandBuilder()
@@ -14,6 +15,7 @@ export default {
 
   async execute(interaction) {
     const { guild } = interaction;
+    const server = serverLevelFromXp(levels.total(guild.id));
 
     const embed = new EmbedBuilder()
       .setTitle(guild.name)
@@ -42,6 +44,10 @@ export default {
           name: 'Boosts',
           value: `${guild.premiumSubscriptionCount ?? 0} (tier ${guild.premiumTier})`,
           inline: true,
+        },
+        {
+          name: 'Server level',
+          value: `Level ${server.level} · ${server.xp.toLocaleString()} / ${server.needed.toLocaleString()} XP to the next`,
         }
       )
       .setFooter({ text: `ID: ${guild.id}` });

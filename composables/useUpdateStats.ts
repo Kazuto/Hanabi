@@ -1,6 +1,7 @@
 import type { Client, Guild } from 'discord.js';
 import config from '../core/config.ts';
 import { toSmallCaps } from './useChannelNames.ts';
+import { levels, serverLevelFromXp } from './useLevels.ts';
 
 // Discord only allows renaming a channel twice every 10 minutes, so a burst
 // of changes would otherwise pile up rate-limited requests.
@@ -49,4 +50,10 @@ const createStatsChannel = (
 export const updateMemberCount = createStatsChannel(
   config.statsChannelId,
   (guild) => `${config.statsChannelName} ${guild.memberCount}`
+);
+
+export const updateServerLevel = createStatsChannel(
+  config.levelStatsChannelId,
+  (guild) =>
+    `${config.levelStatsChannelName} ${serverLevelFromXp(levels.total(guild.id)).level}`
 );
