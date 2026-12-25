@@ -37,12 +37,15 @@ Reminders are saved to `storage/reminders.json`, so they survive restarts.
 
 ### Community
 
-| Command                               | What it does                                  |
-| ------------------------------------- | --------------------------------------------- |
-| `/birthday set day month`             | Saves your birthday (no year)                 |
-| `/birthday remove` · `/birthday list` | Forgets your birthday, or shows upcoming ones |
+| Command                                             | What it does                                                |
+| --------------------------------------------------- | ----------------------------------------------------------- |
+| `/birthday set day month`                           | Saves your birthday (no year)                               |
+| `/birthday remove` · `/birthday list`               | Forgets your birthday, or shows upcoming ones               |
+| `/gamenight plan game day time [channel] [details]` | Creates a Discord event, e.g. `day: friday`, `time: 20:00`  |
+| `/gamenight cancel event`                           | Cancels a game night (whoever planned it, or Manage Events) |
 
 - **Birthdays** are celebrated at 9:00 in the birthday channel, and the birthday role is given for the day. February 29th birthdays are celebrated on the 28th in other years.
+- **Game nights**: everyone who clicks _Interested_ on the event gets pinged 15 minutes before. I start the event on time (which notifies them again) and end it once the voice channel has been empty for a while.
 
 Times use the `TIMEZONE` setting (default `Europe/Berlin`).
 
@@ -120,6 +123,7 @@ Slash commands are registered automatically on startup. With `DISCORD_GUILD_ID` 
 | `TIMEZONE`                        |          | Time zone for birthdays and game nights (default `Europe/Berlin`) |
 | `DISCORD_BIRTHDAY_CHANNEL_ID`     |          | Where birthdays are celebrated                                    |
 | `DISCORD_BIRTHDAY_ROLE_ID`        |          | Role members get on their birthday                                |
+| `DISCORD_GAME_NIGHT_CHANNEL_ID`   |          | Default voice channel for game nights                             |
 
 Any feature whose channel isn't configured is simply skipped.
 

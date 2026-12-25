@@ -13,6 +13,7 @@ import serverinfo from './utility/serverinfo.ts';
 import userinfo from './utility/userinfo.ts';
 
 import birthday from './community/birthday.ts';
+import gamenight from './community/gamenight.ts';
 
 import leaderboard from './levels/leaderboard.ts';
 import rank from './levels/rank.ts';
@@ -35,6 +36,7 @@ export const commands: Command[] = [
   serverinfo,
   userinfo,
   birthday,
+  gamenight,
   leaderboard,
   rank,
   xp,

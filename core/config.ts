@@ -14,4 +14,5 @@ export default {
   levelStatsChannelName: env('DISCORD_SERVER_LEVEL_NAME') ?? 'Server Level',
   birthdayChannelId: env('DISCORD_BIRTHDAY_CHANNEL_ID'),
   birthdayRoleId: env('DISCORD_BIRTHDAY_ROLE_ID'),
+  gameNightChannelId: env('DISCORD_GAME_NIGHT_CHANNEL_ID'),
 };

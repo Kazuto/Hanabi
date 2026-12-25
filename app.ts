@@ -3,6 +3,7 @@ import client from './core/client.ts';
 import config from './core/config.ts';
 import safely from './core/safely.ts';
 import { birthdays } from './composables/useBirthdays.ts';
+import { gameNights } from './composables/useGameNights.ts';
 import { levels } from './composables/useLevels.ts';
 import { reminders } from './composables/useReminders.ts';
 import { warnings } from './composables/useWarnings.ts';
@@ -69,6 +70,7 @@ await Promise.all([
   reminders.load(),
   levels.load(),
   birthdays.load(),
+  gameNights.load(),
   warnings.load(),
 ]);
 await client.login(config.token);
