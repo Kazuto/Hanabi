@@ -78,7 +78,7 @@ Members keep every reward role up to their level, so a level 12 member has both 
 
 ### Server
 
-- If the server turns it on with `/settings restyle`, I restyle new channels: `off-topic` becomes `ᴏғғ-ᴛᴏᴘɪᴄ`, and a category `💬 chat` becomes `💬「CHAT」`. This only happens when a channel is created, so renaming it afterwards sticks, and giving Hanabi access to an existing channel doesn't restyle it.
+- If the server turns it on with `/settings restyle`, I restyle new and renamed channels: `off-topic` becomes `ᴏғғ-ᴛᴏᴘɪᴄ`, and a category `💬 chat` becomes `💬「CHAT」`. Giving me access to an existing channel doesn't restyle it.
 - Welcomes new members in the welcome channel. With Discord's rules screening on, I wait until they've accepted the rules.
 - Keeps a channel named after the member count, e.g. `Users: 128` (or `ᴜsᴇʀs: 128` with restyling on). Discord only allows renaming a channel twice per 10 minutes, so I update it at most every 5 minutes.
 - Says hello in the dev channel when I start up.
@@ -127,7 +127,7 @@ Each server sets me up on its own with `/settings`, which needs **Manage Server*
 | `/settings role setting [role]`       | Picks the birthday role                                                                                                                                                      |
 | `/settings name setting [prefix]`     | Changes the prefix of the member count or server level channel                                                                                                               |
 | `/settings timezone [zone]`           | Time zone for birthdays and game nights                                                                                                                                      |
-| `/settings restyle enabled`           | Gives new channels small-caps names (off by default)                                                                                                                         |
+| `/settings restyle enabled`           | Gives new and renamed channels small-caps names (off by default)                                                                                                             |
 
 Any feature without a channel is simply off.
 

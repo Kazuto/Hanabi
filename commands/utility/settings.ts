@@ -271,8 +271,8 @@ const setRestyle = async (
   return interaction.reply(
     ephemeral(
       restyle
-        ? 'New channels get small-caps names now, e.g. `ᴏғғ-ᴛᴏᴘɪᴄ` and `💬「CHAT」`. Existing channels keep their names.'
-        : 'New channels keep the names they were given.'
+        ? 'New and renamed channels get small-caps names now, e.g. `ᴏғғ-ᴛᴏᴘɪᴄ` and `💬「CHAT」`. Other channels keep their names until they are renamed.'
+        : 'Channels keep the names they are given.'
     )
   );
 };
@@ -352,7 +352,9 @@ export default {
     .addSubcommand((subcommand) =>
       subcommand
         .setName('restyle')
-        .setDescription('Give new channels small-caps names, like ᴏғғ-ᴛᴏᴘɪᴄ')
+        .setDescription(
+          'Give new and renamed channels small-caps names, like ᴏғғ-ᴛᴏᴘɪᴄ'
+        )
         .addBooleanOption((option) =>
           option
             .setName('enabled')

@@ -13,6 +13,7 @@ import { warnings } from './composables/useWarnings.ts';
 import {
   onReady,
   onChannelCreate,
+  onChannelUpdate,
   onGuildMemberAdd,
   onGuildMemberRemove,
   onGuildMemberUpdate,
@@ -56,6 +57,7 @@ client.on(
 client.on(Events.InteractionCreate, safely('Interaction', onInteractionCreate));
 client.on(Events.MessageCreate, safely('Message XP', onMessageCreate));
 client.on(Events.ChannelCreate, safely('Channel rename', onChannelCreate));
+client.on(Events.ChannelUpdate, safely('Channel rename', onChannelUpdate));
 client.on(Events.ThreadCreate, safely('Suggestion votes', onThreadCreate));
 client.on(
   Events.VoiceStateUpdate,
